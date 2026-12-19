@@ -1,4 +1,4 @@
-import { readResponseBytes, decodeResponseText } from "@bio-mcp/shared/http/response-reader";
+import { decodeResponseText, isJsonMediaType, readResponseBytes } from "@bio-mcp/shared/http/response-reader";
 import { unichemFetch, unichemPost } from "./http";
 
 export const UNICHEM_BASE = "https://www.ebi.ac.uk/unichem/api/v1";
@@ -26,7 +26,7 @@ export async function readUnichem(response: Response, deadline: number): Promise
   }
   const reject = (message: string, status = 502): never => { throw Object.assign(new Error(message),{status,data:text}); };
   if (!response.ok) reject(`UniChem HTTP ${response.status}`,response.status);
-  if (!response.headers.get("content-type")?.includes("json")) reject("Expected UniChem JSON");
+  if (!isJsonMediaType(response.headers.get("content-type"))) reject("Expected UniChem JSON");
   let data: unknown;
   try { data = JSON.parse(text.replace(/^\uFEFF/, "")); }
   catch { reject("Invalid UniChem JSON"); }
